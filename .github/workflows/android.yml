@@ -1,0 +1,90 @@
+name: android
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Cancel a superseded pull request run. Pushes to main are left to finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # chromekit UI standard, pinned to the submodule commit.
+  chromekit:
+    uses: Oni3xe/ChromeKit/.github/workflows/chromekit-check.yml@e516e5edb440bca4bdfdf2f8bba55f42b5a5cc6b # v1.5.2
+    permissions:
+      contents: read
+
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@f2beeb24e141e01a676f977032f5a29d81c9e27e
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/wrapper-validation@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+
+      - name: Secret scan
+        run: |
+          set -euo pipefail
+          if grep -RInE --exclude-dir=.git --exclude-dir=chromekit --exclude-dir=build \
+            'BEGIN (RSA |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}' .; then
+            echo "secret-looking material found" >&2
+            exit 1
+          fi
+
+      - name: Install Android SDK
+        run: |
+          set -euo pipefail
+          SDK="$HOME/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -fsSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+          echo "7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee  /tmp/cmdtools.zip" | sha256sum -c
+          rm -rf /tmp/cmdtools
+          unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+          rm -rf "$SDK/cmdline-tools/latest"
+          mv /tmp/cmdtools/cmdline-tools "$SDK/cmdline-tools/latest"
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
+            "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+
+      - name: Assemble, lint, and unit test
+        run: ./gradlew assembleDebug lintDebug testDebugUnitTest --stacktrace
+
+      - name: Permission check (signature receiver only, no INTERNET)
+        run: |
+          set -euo pipefail
+          ALLOWED="com.oni3xe.cybrkeyboard.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+          AAPT2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          APK=$(ls app/build/outputs/apk/debug/*.apk)
+          DUMP=$("$AAPT2" dump permissions "$APK")
+          echo "$DUMP"
+          FOUND=$(echo "$DUMP" | grep -E "^(uses-permission|uses-permission-sdk-23|permission):" \
+            | sed -E "s/.*name='([^']+)'.*/\1/; s/^permission: //" | sort -u)
+          EXTRA=$(comm -23 <(echo "$FOUND") <(echo "$ALLOWED"))
+          if [ -n "$EXTRA" ]; then
+            echo "::error::$APK has permissions outside the allowlist: $EXTRA"
+            exit 1
+          fi
+          echo "$DUMP" | grep -q INTERNET && { echo "::error::INTERNET is present"; exit 1; } || true

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OniKeyboard</string>
+    <string name="ime_name">OniKeyboard</string>
+    <string name="subtype_english">English</string>
+    <string name="subtype_french">French</string>
+</resources>

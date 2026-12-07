@@ -1,0 +1,12 @@
+English and French word lists in this directory are excerpted from the
+Leipzig Corpora Collection (eng_news_2020_100K and fra_news_2020_100K),
+Universität Leipzig.
+
+https://wortschatz.uni-leipzig.de
+https://downloads.wortschatz-leipzig.de/corpora/
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+The lists here keep the 12,000 most frequent letter-words, lowercased,
+in the original frequency order. The rest of OniKeyboard is GPLv3.

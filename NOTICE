@@ -1,0 +1,20 @@
+OniKeyboard is licensed under the GNU General Public License v3.0 (see LICENSE),
+except the bundled word lists.
+
+Word lists
+  app/src/main/assets/words/en.txt
+  app/src/main/assets/words/fr.txt
+
+Source: Leipzig Corpora Collection, Universität Leipzig
+  English: eng_news_2020_100K word list
+  French: fra_news_2020_100K word list
+  https://wortschatz.uni-leipzig.de
+  https://downloads.wortschatz-leipzig.de/corpora/
+
+These two files are the 12,000 most frequent letter-words from each list,
+lowercased, in frequency order. They are licensed separately under
+Creative Commons Attribution 4.0 International (CC BY 4.0):
+  https://creativecommons.org/licenses/by/4.0/
+
+Attribution: Leipzig Corpora Collection,
+© Universität Leipzig, CC BY 4.0.
