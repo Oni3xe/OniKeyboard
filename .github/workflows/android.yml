@@ -75,7 +75,7 @@ jobs:
       - name: Permission check (signature receiver only, no INTERNET)
         run: |
           set -euo pipefail
-          ALLOWED="com.oni3xe.cybrkeyboard.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+          ALLOWED="com.oni3xe.onikeyboard.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
           AAPT2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
           APK=$(ls app/build/outputs/apk/debug/*.apk)
           DUMP=$("$AAPT2" dump permissions "$APK")
