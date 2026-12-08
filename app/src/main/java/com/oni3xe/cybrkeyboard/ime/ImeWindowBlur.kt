@@ -20,10 +20,11 @@ object ImeWindowBlur {
     /** AOSP asks apps to stay at or under this radius. Glass uses it. */
     const val MAX_PX = 150
 
-    fun radiusPx(sdk: Int, glass: Boolean, crossWindowBlurEnabled: Boolean): Int {
-        if (sdk < 31 || !glass || !crossWindowBlurEnabled) return 0
-        return MAX_PX
-    }
+    /**
+     * Always 0. The window blur samples the app behind the keyboard, which showed stale app
+     * frames on GrapheneOS. The glass look comes from the in-process wallpaper plate and tints.
+     */
+    fun radiusPx(sdk: Int, glass: Boolean, crossWindowBlurEnabled: Boolean): Int = 0
 
     fun apply(window: Window, glass: Boolean) {
         if (Build.VERSION.SDK_INT < 31) return
