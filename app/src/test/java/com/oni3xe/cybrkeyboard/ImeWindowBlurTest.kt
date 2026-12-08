@@ -13,9 +13,8 @@ class ImeWindowBlurTest {
     }
 
     @Test
-    fun glassOnApi31UsesTheAospMaximum() {
-        assertEquals(ImeWindowBlur.MAX_PX, ImeWindowBlur.radiusPx(31, glass = true, crossWindowBlurEnabled = true))
-        assertEquals(150, ImeWindowBlur.MAX_PX)
-        assertEquals(ImeWindowBlur.MAX_PX, ImeWindowBlur.radiusPx(34, glass = true, crossWindowBlurEnabled = true))
+    fun glassNeverBlursTheAppBehindTheWindow() {
+        assertEquals(0, ImeWindowBlur.radiusPx(31, glass = true, crossWindowBlurEnabled = true))
+        assertEquals(0, ImeWindowBlur.radiusPx(34, glass = true, crossWindowBlurEnabled = true))
     }
 }

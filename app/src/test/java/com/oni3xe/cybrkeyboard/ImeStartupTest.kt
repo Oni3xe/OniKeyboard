@@ -2,6 +2,7 @@ package com.oni3xe.cybrkeyboard
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.PixelFormat
 import android.os.Build
 import android.text.InputType
 import android.view.View
@@ -114,6 +115,8 @@ class ImeStartupTest {
         val flags = window.attributes.flags
         assertEquals(0, flags and WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
         assertTrue(flags and WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS != 0)
+        assertEquals(PixelFormat.OPAQUE, window.attributes.format)
+        assertEquals(0, flags and WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         controller.destroy()
     }
 

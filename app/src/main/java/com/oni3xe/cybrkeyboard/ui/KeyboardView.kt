@@ -595,7 +595,13 @@ private fun KeyboardGround(wallpaper: Boolean) {
         else -> KeyboardGlass.deepestGround(t.colors).copy(alpha = barAlpha)
     }
     val plate = wallpaperPlate(wallpaper, theme.wallpaperUri, theme.active.id, theme)
-    Box(Modifier.fillMaxSize()) {
+    // Opaque base under every ground layer, so glass and wallpaper never let the window
+    // (and the app behind it) show through.
+    val base = when (background) {
+        BackgroundMode.NONE -> androidx.compose.ui.graphics.Color.Black
+        else -> t.colors.bg.copy(alpha = 1f)
+    }
+    Box(Modifier.fillMaxSize().background(base)) {
         val image = plate
         if (image != null) {
             Image(

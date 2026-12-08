@@ -12,13 +12,17 @@ import androidx.core.view.WindowInsetsControllerCompat
 /**
  * The IME window draws its own ground through the navigation bar. The system bar is transparent,
  * with no contrast scrim, so that ground is the only colour behind the buttons.
+ *
+ * The window itself is opaque ([PixelFormat.OPAQUE], opaque black window background). A
+ * translucent IME window makes SurfaceFlinger blend it with the app underneath, and on
+ * GrapheneOS every keyboard redraw then showed a stale frame of that app.
  */
 object ImeWindowBars {
     fun apply(window: Window) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.setFormat(PixelFormat.TRANSLUCENT)
-        window.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
-        window.decorView.setBackgroundColor(Color.TRANSPARENT)
+        window.setFormat(PixelFormat.OPAQUE)
+        window.setBackgroundDrawable(Color.BLACK.toDrawable())
+        window.decorView.setBackgroundColor(Color.BLACK)
         window.navigationBarColor = Color.TRANSPARENT
         window.statusBarColor = Color.TRANSPARENT
         if (Build.VERSION.SDK_INT >= 28) {
