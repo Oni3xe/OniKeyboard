@@ -61,7 +61,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.oni3xe.chromekit.LocalReduceMotion
 import com.oni3xe.chromekit.Tokens
 import com.oni3xe.chromekit.theme.BackgroundMode
 import com.oni3xe.chromekit.theme.CybrTheme
@@ -73,6 +72,7 @@ import com.oni3xe.cybrkeyboard.ime.KeyBounds
 import com.oni3xe.cybrkeyboard.ime.KeyHitTest
 import com.oni3xe.cybrkeyboard.ime.KeyTouchRouter
 import com.oni3xe.cybrkeyboard.ime.IdleTicker
+import kotlin.random.Random
 import com.oni3xe.cybrkeyboard.ime.WallpaperPlate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
@@ -652,24 +652,9 @@ private fun wallpaperPlate(
 @Composable
 private fun IdleLine(modifier: Modifier) {
     val t = CybrTheme.tokens
-    val reduce = LocalReduceMotion.current
-    var index by remember { mutableIntStateOf(0) }
-    var shown by remember { mutableStateOf(IdleTicker.reveal(IdleTicker.line(0), 0, reduce)) }
-    LaunchedEffect(reduce) {
-        if (reduce) {
-            shown = IdleTicker.fit(IdleTicker.line(index))
-            return@LaunchedEffect
-        }
-        while (isActive) {
-            val line = IdleTicker.fit(IdleTicker.line(index))
-            for (step in 1..line.length) {
-                shown = IdleTicker.reveal(line, step, reduceMotion = false)
-                kotlinx.coroutines.delay(IdleTicker.CHAR_MS)
-            }
-            kotlinx.coroutines.delay(IdleTicker.HOLD_MS)
-            index = (index + 1) % IdleTicker.LINES.size
-        }
-    }
+    // Static on purpose: a timed animation here redraws the keyboard window and made the
+    // app underneath flash stale frames. Picks one line each time the strip appears.
+    val shown = remember { IdleTicker.fit(IdleTicker.line(Random.nextInt(IdleTicker.LINES.size))) }
     Box(
         modifier.padding(horizontal = Tokens.Space.S8.dp),
         contentAlignment = Alignment.CenterStart,
