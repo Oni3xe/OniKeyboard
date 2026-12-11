@@ -10,7 +10,7 @@ import com.oni3xe.cybrkeyboard.ui.SettingsRoot
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ChromekitThemeState.get(applicationContext, allowDebug = BuildConfig.DEBUG)
+        ChromekitThemeState.get(applicationContext, allowDebug = BuildConfig.DEBUG || BuildConfig.TRUST_BOX_SIGNED_LAUNCHER)
         enableEdgeToEdge()
         setContent { SettingsRoot() }
     }
