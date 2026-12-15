@@ -41,6 +41,7 @@ import com.oni3xe.chromekit.theme.ChromekitSection
 import com.oni3xe.chromekit.theme.ChromekitSettingsContent
 import com.oni3xe.chromekit.theme.ChromekitToggleRow
 import com.oni3xe.chromekit.theme.CybrTheme
+import com.oni3xe.chromekit.theme.chromekitSolidSurface
 import com.oni3xe.cybrkeyboard.ime.KeyboardPrefs
 import com.oni3xe.cybrkeyboard.ime.ImeStatus
 import com.oni3xe.cybrkeyboard.ime.openInputMethodSettings
@@ -66,7 +67,8 @@ fun SettingsRoot() {
                     .windowInsetsPadding(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                             .union(WindowInsets.ime),
-                    ),
+                    )
+                    .chromekitSolidSurface(CybrTheme.tokens),
             ) {
                 SettingsPage(Modifier.weight(1f))
                 HudDock(

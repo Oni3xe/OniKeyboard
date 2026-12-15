@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ImeStatusTest {
-    private val ids = setOf("com.oni3xe.cybrkeyboard/.ime.CybrInputMethodService")
+    private val ids = setOf("com.oni3xe.onikeyboard/com.oni3xe.cybrkeyboard.ime.CybrInputMethodService")
 
     @Test fun enabledAndSelected() {
         val status = imeStatus(ids, ids, ids.first())

@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Kit theme (eleven themes, glass, shadow, launcher sync) plus reduce-motion.
- * The pinned launcher cert is chromekit's placeholder, so an untrusted share is ignored.
+ * Release builds follow only the launcher's pinned release cert; an untrusted share is ignored.
  */
 @Composable
 fun CybrChrome(content: @Composable () -> Unit) {

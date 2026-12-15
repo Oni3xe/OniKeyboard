@@ -91,7 +91,7 @@ class CybrInputMethodService : InputMethodService(), LifecycleOwner, ViewModelSt
 
     override fun onCreate() {
         super.onCreate()
-        ChromekitThemeState.get(this, allowDebug = BuildConfig.DEBUG)
+        ChromekitThemeState.get(this, allowDebug = BuildConfig.DEBUG || BuildConfig.TRUST_BOX_SIGNED_LAUNCHER)
         wallpaperOn = KeyboardPrefs.wallpaper(this)
         tickerOn = KeyboardPrefs.ticker(this)
         getSharedPreferences(KeyboardPrefs.FILE, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
@@ -285,7 +285,7 @@ class CybrInputMethodService : InputMethodService(), LifecycleOwner, ViewModelSt
     private fun applyImeBars() {
         val frame = window?.window ?: return
         ImeWindowBars.apply(frame)
-        val glass = ChromekitThemeState.get(this, allowDebug = BuildConfig.DEBUG).glass
+        val glass = ChromekitThemeState.get(this, allowDebug = BuildConfig.DEBUG || BuildConfig.TRUST_BOX_SIGNED_LAUNCHER).glass
         ImeWindowBlur.apply(frame, glass)
     }
 
@@ -381,7 +381,7 @@ class CybrInputMethodService : InputMethodService(), LifecycleOwner, ViewModelSt
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     private fun reloadTheme() {
-        val state = ChromekitThemeState.get(this, allowDebug = BuildConfig.DEBUG)
+        val state = ChromekitThemeState.get(this, allowDebug = BuildConfig.DEBUG || BuildConfig.TRUST_BOX_SIGNED_LAUNCHER)
         val diskSettings = ThemeSettings(SharedPreferencesThemePrefs.of(this))
         val disk = StoredTheme(
             diskSettings.localThemeId,
